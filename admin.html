@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>NexusAI Admin — Website &amp; Consultation Management</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+      <link href="css/bootstrap.min.css" rel="stylesheet">
+      <link rel="stylesheet" href="css/all.min.css">
+      <link rel="stylesheet" href="css/admin.css">
+   </head>
+   <body>
+      <!-- GOOGLE AUTH GATE (shown if opened without active session) -->
+      <div class="adm-gate" id="authGate">
+         <div class="adm-gate-card">
+            <div class="logo-i mx-auto mb-3" style="width:54px;height:54px;border-radius:16px;font-size:1.35rem;box-shadow:0 10px 28px rgba(139,92,246,.35)">
+               <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <h4 class="fw-bold mb-2">NexusAI Admin Portal</h4>
+            <p style="font-size:.875rem;color:var(--tx2);margin-bottom:24px">
+               Sign in with your authorized Google account to manage website content and user consultations.
+            </p>
+            <button type="button" class="google-btn mb-3" id="gateGoogleBtn" onclick="gateGoogleLogin()">
+               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+               </svg>
+               <span>Continue with Google</span>
+            </button>
+            <a href="index.html" class="boc btn w-100 py-2" style="font-size:.86rem">
+               <i class="fa-solid fa-arrow-left me-2"></i>Back to Website
+            </a>
+         </div>
+      </div>
+
+      <!-- MOBILE SIDEBAR BACKDROP -->
+      <div class="adm-backdrop" id="admBackdrop" onclick="toggleMobileSidebar(false)"></div>
+
+      <!-- SIDEBAR -->
+      <aside class="adm-sidebar" id="admSidebar">
+         <div class="adm-brand">
+            <div class="logo-i"><i class="fa-solid fa-layer-group"></i></div>
+            <div>
+               <div>NexusAI</div>
+               <div style="font-size:.66rem;color:var(--tx3);font-weight:600;letter-spacing:.06em;text-transform:uppercase">Admin Console</div>
+            </div>
+         </div>
+         <nav class="adm-nav">
+            <div class="adm-nav-sec">Dashboard</div>
+            <button class="adm-nl active" data-sec="overview" onclick="navTo('overview', this)">
+               <i class="fa-solid fa-gauge-high"></i> Overview
+            </button>
+            <button class="adm-nl" data-sec="consultations" onclick="navTo('consultations', this)">
+               <i class="fa-regular fa-comments"></i> User Consultations
+               <span class="adm-badge" id="newConsultBadge">0</span>
+            </button>
+            <button class="adm-nl" data-sec="consultants" onclick="navTo('consultants', this)">
+               <i class="fa-solid fa-user-tie"></i> Consultants &amp; Team
+            </button>
+
+            <div class="adm-nav-sec">Website CMS</div>
+            <button class="adm-nl" data-sec="website" onclick="navTo('website', this)">
+               <i class="fa-solid fa-globe"></i> Website Manager
+            </button>
+            <button class="adm-nl" data-sec="subscribers" onclick="navTo('subscribers', this)">
+               <i class="fa-regular fa-envelope"></i> Subscribers
+            </button>
+
+            <div class="adm-nav-sec">System</div>
+            <button class="adm-nl" data-sec="settings" onclick="navTo('settings', this)">
+               <i class="fa-solid fa-gear"></i> Settings
+            </button>
+            <a href="index.html" class="adm-nl" style="margin-top:8px">
+               <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Website
+            </a>
+         </nav>
+         <div class="adm-side-foot">
+            <button class="adm-nl" style="color:#f87171" onclick="adminSignOut()">
+               <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </button>
+         </div>
+      </aside>
+
+      <!-- TOPBAR -->
+      <header class="adm-top">
+         <button class="boc d-lg-none px-2 py-2" style="width:38px;height:38px;border-radius:10px" onclick="toggleMobileSidebar(true)" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+         </button>
+         <div class="adm-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="globalSearch" placeholder="Search consultations, clients, services..." oninput="handleGlobalSearch(this.value)">
+         </div>
+         <div class="ms-auto d-flex align-items-center gap-2">
+            <a href="index.html" class="boc btn px-3 py-2 d-none d-md-inline-flex align-items-center gap-2" style="font-size:.82rem">
+               <i class="fa-solid fa-eye"></i> Preview Site
+            </a>
+            <button class="boc d-flex align-items-center justify-content-center" id="admSndBtn" style="width:38px;height:38px;padding:0;border-radius:12px" onclick="toggleSound()" aria-label="Toggle click sound" title="Toggle click sound">
+               <i class="fa-solid fa-volume-high" id="sndOnI"></i>
+               <i class="fa-solid fa-volume-xmark" id="sndOffI" style="display:none"></i>
+            </button>
+            <button class="boc d-flex align-items-center justify-content-center" id="admThBtn" style="width:38px;height:38px;padding:0;border-radius:12px" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle theme">
+               <i class="fa-solid fa-sun" id="sunI" style="display:none"></i>
+               <i class="fa-solid fa-moon" id="moonI"></i>
+            </button>
+            <div class="adm-user-pill" onclick="navTo('settings')">
+               <div class="adm-avatar" id="admAvatar">AJ</div>
+               <div class="d-none d-sm-block">
+                  <div style="font-size:.82rem;font-weight:600;line-height:1.15" id="admUserName">Alex Johnson</div>
+                  <div style="font-size:.69rem;color:var(--tx3)" id="admUserEmail">alex.johnson@gmail.com</div>
+               </div>
+            </div>
+         </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="adm-main">
+         <div class="adm-content">
+            <!-- ==================== OVERVIEW ==================== -->
+            <section class="adm-section active" id="sec-overview">
+               <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                  <div>
+                     <h3 class="fw-bold mb-1">Admin Dashboard</h3>
+                     <p style="font-size:.875rem;color:var(--tx3);margin:0">Manage your company profile pages, services, and incoming user consultations.</p>
+                  </div>
+                  <div class="d-flex gap-2">
+                     <button class="boc btn px-3 py-2" style="font-size:.84rem" onclick="navTo('website')">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Edit Website
+                     </button>
+                     <button class="bgrd btn px-3 py-2" style="font-size:.84rem" onclick="navTo('consultations')">
+                        <i class="fa-regular fa-comments me-1"></i> Review Consultations
+                     </button>
+                  </div>
+               </div>
+
+               <div class="row g-3 mb-4">
+                  <div class="col-6 col-xl-3">
+                     <div class="adm-stat">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                           <div class="adm-stat-ico" style="background:rgba(139,92,246,.14);color:#a78bfa"><i class="fa-regular fa-comments"></i></div>
+                           <span class="st-pill st-new" id="statPendingTag">0 pending</span>
+                        </div>
+                        <div class="adm-stat-val gt" id="statTotalConsults">0</div>
+                        <div class="adm-stat-lbl">Total User Consultations</div>
+                     </div>
+                  </div>
+                  <div class="col-6 col-xl-3">
+                     <div class="adm-stat">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                           <div class="adm-stat-ico" style="background:rgba(52,211,153,.14);color:#34d399"><i class="fa-solid fa-user-tie"></i></div>
+                           <span class="st-pill st-resolved">Active</span>
+                        </div>
+                        <div class="adm-stat-val" style="color:#34d399" id="statTotalConsultants">4</div>
+                        <div class="adm-stat-lbl">Available Consultants</div>
+                     </div>
+                  </div>
+                  <div class="col-6 col-xl-3">
+                     <div class="adm-stat">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                           <div class="adm-stat-ico" style="background:rgba(59,130,246,.14);color:#60a5fa"><i class="fa-solid fa-layer-group"></i></div>
+                           <span class="st-pill st-scheduled">Published</span>
+                        </div>
+                        <div class="adm-stat-val" style="color:#60a5fa" id="statServicesCount">6</div>
+                        <div class="adm-stat-lbl">Active Services &amp; Cases</div>
+                     </div>
+                  </div>
+                  <div class="col-6 col-xl-3">
+                     <div class="adm-stat">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                           <div class="adm-stat-ico" style="background:rgba(245,158,11,.14);color:#fbbf24"><i class="fa-regular fa-envelope"></i></div>
+                           <span class="st-pill st-progress">Newsletter</span>
+                        </div>
+                        <div class="adm-stat-val" style="color:#fbbf24" id="statSubscribersCount">0</div>
+                        <div class="adm-stat-lbl">Website Subscribers</div>
+                     </div>
+                  </div>
+               </div>
+
+               <div class="row g-3">
+                  <div class="col-lg-8">
+                     <div class="adm-card h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                           <div class="fw-semibold"><i class="fa-solid fa-chart-area me-2" style="color:var(--pur)"></i>Consultation Requests Trend</div>
+                           <span style="font-size:.75rem;color:var(--tx3)">Last 7 months</span>
+                        </div>
+                        <canvas id="consultChart" height="110"></canvas>
+                     </div>
+                  </div>
+                  <div class="col-lg-4">
+                     <div class="adm-card h-100 d-flex flex-column">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                           <div class="fw-semibold">Recent Consultations</div>
+                           <button class="boc btn px-2 py-1" style="font-size:.74rem" onclick="navTo('consultations')">View All</button>
+                        </div>
+                        <div id="recentConsultList" class="d-flex flex-column gap-2 flex-fill"></div>
+                     </div>
+                  </div>
+               </div>
+            </section>
+
+            <!-- ==================== USER CONSULTATIONS ==================== -->
+            <section class="adm-section" id="sec-consultations">
+               <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                  <div>
+                     <h3 class="fw-bold mb-1">User Consultations</h3>
+                     <p style="font-size:.875rem;color:var(--tx3);margin:0">Review inquiries from the website, assign consultants, and track consultation status.</p>
+                  </div>
+                  <div class="d-flex gap-2">
+                     <button class="boc btn px-3 py-2" style="font-size:.84rem" onclick="exportConsultationsCsv()">
+                        <i class="fa-solid fa-download me-1"></i> Export CSV
+                     </button>
+                     <button class="bgrd btn px-3 py-2" style="font-size:.84rem" onclick="openAddConsultModal()">
+                        <i class="fa-solid fa-plus me-1"></i> Add Inquiry
+                     </button>
+                  </div>
+               </div>
+
+               <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+                  <div class="d-flex gap-2 flex-wrap" id="consultFilters">
+                     <button class="filter-pill active" onclick="setConsultFilter('all', this)">All</button>
+                     <button class="filter-pill" onclick="setConsultFilter('new', this)">New</button>
+                     <button class="filter-pill" onclick="setConsultFilter('progress', this)">In Progress</button>
+                     <button class="filter-pill" onclick="setConsultFilter('scheduled', this)">Scheduled</button>
+                     <button class="filter-pill" onclick="setConsultFilter('resolved', this)">Resolved</button>
+                  </div>
+                  <div style="min-width:230px">
+                     <input type="text" class="adm-inp py-2" id="consultSearch" placeholder="Filter by client, company, topic..." oninput="renderConsultations()">
+                  </div>
+               </div>
+
+               <div class="adm-table-wrap">
+                  <table class="adm-table">
+                     <thead>
+                        <tr>
+                           <th>Client</th>
+                           <th>Area of Interest</th>
+                           <th>Assigned Consultant</th>
+                           <th>Status</th>
+                           <th>Submitted</th>
+                           <th style="text-align:right">Actions</th>
+                        </tr>
+                     </thead>
+                     <tbody id="consultTableBody"></tbody>
+                  </table>
+               </div>
+            </section>
+
+            <!-- ==================== CONSULTANTS & TEAM ==================== -->
+            <section class="adm-section" id="sec-consultants">
+               <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                  <div>
+                     <h3 class="fw-bold mb-1">Consultants &amp; Leadership Team</h3>
+                     <p style="font-size:.875rem;color:var(--tx3);margin:0">Manage solution architects and consultants handling client inquiries.</p>
+                  </div>
+                  <button class="bgrd btn px-3 py-2" style="font-size:.84rem" onclick="openAddConsultantModal()">
+                     <i class="fa-solid fa-user-plus me-1"></i> Add Consultant
+                  </button>
+               </div>
+               <div class="row g-3" id="consultantsGrid"></div>
+            </section>
+
+            <!-- ==================== WEBSITE MANAGER ==================== -->
+            <section class="adm-section" id="sec-website">
+               <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                  <div>
+                     <h3 class="fw-bold mb-1">Website Content Manager</h3>
+                     <p style="font-size:.875rem;color:var(--tx3);margin:0">Edit text, services, portfolio, and contact details shown on <code style="color:#a78bfa">index.html</code>.</p>
+                  </div>
+                  <div class="d-flex gap-2">
+                     <button class="boc btn px-3 py-2" style="font-size:.84rem" onclick="resetSiteConfig()">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Reset Default
+                     </button>
+                     <button class="bgrd btn px-3 py-2" style="font-size:.84rem" onclick="saveSiteConfig()">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Save &amp; Publish
+                     </button>
+                  </div>
+               </div>
+
+               <div class="adm-tabs">
+                  <button class="adm-tab-btn active" onclick="switchSiteTab('general', this)"><i class="fa-solid fa-house me-1"></i> Hero &amp; Company</button>
+                  <button class="adm-tab-btn" onclick="switchSiteTab('services', this)"><i class="fa-solid fa-cubes me-1"></i> Services</button>
+                  <button class="adm-tab-btn" onclick="switchSiteTab('portfolio', this)"><i class="fa-regular fa-folder-open me-1"></i> Portfolio</button>
+                  <button class="adm-tab-btn" onclick="switchSiteTab('contact', this)"><i class="fa-solid fa-address-book me-1"></i> Contact Info</button>
+               </div>
+
+               <!-- General / Hero & About Tab -->
+               <div class="adm-subpane active" id="site-tab-general">
+                  <div class="adm-card">
+                     <div class="row g-3">
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Brand Name</label>
+                           <input type="text" class="adm-inp" id="cfgBrand">
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Hero Badge Text</label>
+                           <input type="text" class="adm-inp" id="cfgHeroBadge">
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Hero Title Line 1</label>
+                           <input type="text" class="adm-inp" id="cfgHeroTitle1">
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Hero Title Highlight (Gradient)</label>
+                           <input type="text" class="adm-inp" id="cfgHeroTitle2">
+                        </div>
+                        <div class="col-12">
+                           <label class="adm-lbl">Hero Description</label>
+                           <textarea class="adm-inp" id="cfgHeroDesc" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Company Vision</label>
+                           <textarea class="adm-inp" id="cfgVision" rows="3"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Company Mission</label>
+                           <textarea class="adm-inp" id="cfgMission" rows="3"></textarea>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+               <!-- Services Tab -->
+               <div class="adm-subpane" id="site-tab-services">
+                  <div class="adm-card mb-3">
+                     <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="fw-semibold">Manage Website Services</div>
+                        <button class="bgrd btn px-3 py-1" style="font-size:.82rem" onclick="addServiceItem()"><i class="fa-solid fa-plus me-1"></i> Add Service</button>
+                     </div>
+                     <div id="servicesEditorList" class="d-flex flex-column gap-3"></div>
+                  </div>
+               </div>
+
+               <!-- Portfolio Tab -->
+               <div class="adm-subpane" id="site-tab-portfolio">
+                  <div class="adm-card mb-3">
+                     <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="fw-semibold">Manage Portfolio Case Studies</div>
+                        <button class="bgrd btn px-3 py-1" style="font-size:.82rem" onclick="addPortfolioItem()"><i class="fa-solid fa-plus me-1"></i> Add Case Study</button>
+                     </div>
+                     <div id="portfolioEditorList" class="d-flex flex-column gap-3"></div>
+                  </div>
+               </div>
+
+               <!-- Contact Info Tab -->
+               <div class="adm-subpane" id="site-tab-contact">
+                  <div class="adm-card">
+                     <div class="row g-3">
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Office Address</label>
+                           <input type="text" class="adm-inp" id="cfgAddress">
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Support / Sales Email</label>
+                           <input type="email" class="adm-inp" id="cfgEmail">
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Phone Number</label>
+                           <input type="text" class="adm-inp" id="cfgPhone">
+                        </div>
+                        <div class="col-md-6">
+                           <label class="adm-lbl">Business Hours</label>
+                           <input type="text" class="adm-inp" id="cfgHours">
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </section>
+
+            <!-- ==================== SUBSCRIBERS ==================== -->
+            <section class="adm-section" id="sec-subscribers">
+               <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                  <div>
+                     <h3 class="fw-bold mb-1">Newsletter Subscribers</h3>
+                     <p style="font-size:.875rem;color:var(--tx3);margin:0">Emails collected from the footer subscription form on the website.</p>
+                  </div>
+               </div>
+               <div class="adm-table-wrap">
+                  <table class="adm-table">
+                     <thead>
+                        <tr>
+                           <th>Email Address</th>
+                           <th>Subscribed Date</th>
+                           <th style="text-align:right">Action</th>
+                        </tr>
+                     </thead>
+                     <tbody id="subscribersBody"></tbody>
+                  </table>
+               </div>
+            </section>
+
+            <!-- ==================== SETTINGS ==================== -->
+            <section class="adm-section" id="sec-settings">
+               <div class="mb-4">
+                  <h3 class="fw-bold mb-1">Admin Settings</h3>
+                  <p style="font-size:.875rem;color:var(--tx3);margin:0">Manage Google session, appearance, audio feedback, and demo storage.</p>
+               </div>
+               <div class="row g-3">
+                  <div class="col-lg-6">
+                     <div class="adm-card h-100">
+                        <h5 class="fw-semibold mb-3"><i class="fa-brands fa-google me-2" style="color:var(--pur)"></i>Google Account Session</h5>
+                        <div class="d-flex align-items-center gap-3 p-3 mb-3" style="background:var(--bg3);border:1px solid var(--bd);border-radius:14px">
+                           <div class="adm-avatar" id="setAvatar" style="width:48px;height:48px;font-size:1.05rem">AJ</div>
+                           <div>
+                              <div class="fw-semibold" id="setName">Alex Johnson</div>
+                              <div style="font-size:.8rem;color:var(--tx3)" id="setEmail">alex.johnson@gmail.com</div>
+                              <span class="st-pill st-resolved mt-1"><i class="fa-solid fa-check"></i> Authenticated via Google</span>
+                           </div>
+                        </div>
+                        <button class="boc btn px-4 py-2" style="color:#f87171;border-color:rgba(248,113,113,.3)" onclick="adminSignOut()">
+                           <i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out &amp; Return to Site
+                        </button>
+                     </div>
+                  </div>
+                  <div class="col-lg-6">
+                     <div class="adm-card h-100">
+                        <h5 class="fw-semibold mb-3"><i class="fa-solid fa-sliders me-2" style="color:var(--pur)"></i>Console Preferences</h5>
+                        <div class="d-flex align-items-center justify-content-between py-3" style="border-bottom:1px solid var(--bd)">
+                           <div>
+                              <div class="fw-semibold" style="font-size:.9rem">Dark Mode</div>
+                              <div style="font-size:.78rem;color:var(--tx3)">Switch between dark and light theme</div>
+                           </div>
+                           <label class="toggle-switch">
+                              <input type="checkbox" id="setDarkToggle" checked onchange="toggleTheme()">
+                              <span class="toggle-thumb"></span>
+                           </label>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between py-3" style="border-bottom:1px solid var(--bd)">
+                           <div>
+                              <div class="fw-semibold" style="font-size:.9rem">Interactive Click Sound</div>
+                              <div style="font-size:.78rem;color:var(--tx3)">Play tactile audio feedback on button clicks</div>
+                           </div>
+                           <label class="toggle-switch">
+                              <input type="checkbox" id="setSoundToggle" checked onchange="toggleSound()">
+                              <span class="toggle-thumb"></span>
+                           </label>
+                        </div>
+                        <div class="pt-3 d-flex align-items-center justify-content-between">
+                           <div>
+                              <div class="fw-semibold" style="font-size:.9rem">Reset All Demo Data</div>
+                              <div style="font-size:.78rem;color:var(--tx3)">Restore default consultations, team &amp; website content</div>
+                           </div>
+                           <button class="boc btn px-3 py-2" style="font-size:.8rem" onclick="resetAllDemoData()">Reset Data</button>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </section>
+         </div>
+      </main>
+
+      <!-- CONSULTATION DETAIL / EDIT MODAL -->
+      <div class="modal fade" id="consultModal" tabindex="-1" aria-hidden="true">
+         <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+               <div class="modal-header">
+                  <h5 class="modal-title fw-bold">Manage Consultation</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+               </div>
+               <div class="modal-body">
+                  <input type="hidden" id="mConsultId">
+                  <div class="mb-3">
+                     <label class="adm-lbl">Client Name</label>
+                     <input type="text" class="adm-inp" id="mConsultName">
+                  </div>
+                  <div class="row g-2 mb-3">
+                     <div class="col-sm-6">
+                        <label class="adm-lbl">Company</label>
+                        <input type="text" class="adm-inp" id="mConsultCompany">
+                     </div>
+                     <div class="col-sm-6">
+                        <label class="adm-lbl">Email</label>
+                        <input type="email" class="adm-inp" id="mConsultEmail">
+                     </div>
+                  </div>
+                  <div class="row g-2 mb-3">
+                     <div class="col-sm-6">
+                        <label class="adm-lbl">Area of Interest</label>
+                        <select class="adm-inp" id="mConsultService">
+                           <option value="Custom Software Engineering">Custom Software Engineering</option>
+                           <option value="Applied AI & Automation">Applied AI &amp; Automation</option>
+                           <option value="Cloud & DevOps Modernization">Cloud &amp; DevOps Modernization</option>
+                           <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
+                           <option value="Data Engineering & BI">Data Engineering &amp; BI</option>
+                           <option value="Managed Support & Security">Managed Support &amp; Security</option>
+                        </select>
+                     </div>
+                     <div class="col-sm-6">
+                        <label class="adm-lbl">Status</label>
+                        <select class="adm-inp" id="mConsultStatus">
+                           <option value="new">New</option>
+                           <option value="progress">In Progress</option>
+                           <option value="scheduled">Scheduled</option>
+                           <option value="resolved">Resolved</option>
+                        </select>
+                     </div>
+                  </div>
+                  <div class="mb-3">
+                     <label class="adm-lbl">Assign Consultant</label>
+                     <select class="adm-inp" id="mConsultConsultant"></select>
+                  </div>
+                  <div class="mb-3">
+                     <label class="adm-lbl">Project Details</label>
+                     <textarea class="adm-inp" id="mConsultMsg" rows="3"></textarea>
+                  </div>
+                  <div>
+                     <label class="adm-lbl">Consultant Internal Notes</label>
+                     <textarea class="adm-inp" id="mConsultNotes" rows="2" placeholder="Schedule link, scope notes, next steps..."></textarea>
+                  </div>
+               </div>
+               <div class="modal-footer">
+                  <button type="button" class="boc btn px-3 py-2" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="bgrd btn px-4 py-2" onclick="saveConsultModal()">Save Consultation</button>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- CONSULTANT MODAL -->
+      <div class="modal fade" id="consultantModal" tabindex="-1" aria-hidden="true">
+         <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+               <div class="modal-header">
+                  <h5 class="modal-title fw-bold">Consultant Profile</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+               </div>
+               <div class="modal-body">
+                  <input type="hidden" id="mTeamId">
+                  <div class="mb-3">
+                     <label class="adm-lbl">Full Name</label>
+                     <input type="text" class="adm-inp" id="mTeamName" placeholder="e.g. Nadia Kusuma">
+                  </div>
+                  <div class="row g-2 mb-3">
+                     <div class="col-sm-6">
+                        <label class="adm-lbl">Role / Specialty</label>
+                        <input type="text" class="adm-inp" id="mTeamRole" placeholder="AI Solutions Architect">
+                     </div>
+                     <div class="col-sm-6">
+                        <label class="adm-lbl">Availability</label>
+                        <select class="adm-inp" id="mTeamStatus">
+                           <option value="Available">Available</option>
+                           <option value="In Session">In Session</option>
+                           <option value="Busy">Busy</option>
+                        </select>
+                     </div>
+                  </div>
+                  <div>
+                     <label class="adm-lbl">Short Bio</label>
+                     <textarea class="adm-inp" id="mTeamBio" rows="3" placeholder="Expertise and years of experience..."></textarea>
+                  </div>
+               </div>
+               <div class="modal-footer">
+                  <button type="button" class="boc btn px-3 py-2" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="bgrd btn px-4 py-2" onclick="saveConsultantModal()">Save Consultant</button>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- TOAST -->
+      <div class="adm-toast" id="admToast">
+         <i class="fa-solid fa-circle-check" style="color:#34d399"></i>
+         <span id="admToastMsg">Changes saved.</span>
+      </div>
+
+      <script src="js/bootstrap.bundle.min.js"></script>
+      <script src="js/chart.umd.min.js"></script>
+      <script>
+         /* ================= DEFAULT DATA & STORAGE KEYS ================= */
+         const KEYS = {
+            session: 'nexusAdminSession',
+            site: 'nexusSiteConfig',
+            consults: 'nexusConsultations',
+            consultants: 'nexusConsultants',
+            subscribers: 'nexusSubscribers'
+         };
+
+         const DEFAULT_SITE = {
+            brand: 'NexusAI',
+            heroBadge: 'Digital Engineering & Applied AI Partner Since 2020',
+            heroTitle1: 'Engineering Intelligent',
+            heroTitle2: 'Digital Solutions',
+            heroDesc: 'NexusAI Solutions is a full-cycle technology company helping ambitious enterprises build scalable software platforms, modernize cloud infrastructure, and deploy practical AI automation.',
+            vision: 'To become the most trusted digital engineering and applied AI partner for organizations transforming how the world works, collaborates, and serves customers.',
+            mission: 'Deliver resilient software, intuitive user experiences, and ethical AI automation through transparent partnership, engineering excellence, and continuous innovation.',
+            address: '548 Market St, Suite 4200, San Francisco, CA 94104',
+            email: 'hello@nexusaisolutions.com',
+            phone: '+1 (415) 890-4321',
+            hours: 'Mon – Fri, 09:00 – 18:00 (24/7 SLA Desk)',
+            services: [
+               { id: 's1', icon: 'fa-laptop-code', title: 'Custom Software Engineering', desc: 'Bespoke web applications, enterprise portals, and API ecosystems engineered with clean architecture and automated testing.', tag: 'Web & Enterprise Apps', active: true },
+               { id: 's2', icon: 'fa-robot', title: 'Applied AI & Automation', desc: 'Private LLM assistants, RAG knowledge bases, intelligent document processing, and multi-step workflow automation.', tag: 'AI Agents & LLM', active: true },
+               { id: 's3', icon: 'fa-cloud', title: 'Cloud & DevOps Modernization', desc: 'Zero-downtime cloud migrations, Kubernetes orchestration, Infrastructure-as-Code, and FinOps cost optimization.', tag: 'AWS • GCP • Azure', active: true },
+               { id: 's4', icon: 'fa-pen-ruler', title: 'UI/UX & Product Design', desc: 'User research, interactive prototyping, and scalable design systems crafted for clarity, accessibility, and conversion.', tag: 'Design Systems', active: true },
+               { id: 's5', icon: 'fa-chart-line', title: 'Data Engineering & Analytics', desc: 'Modern data warehouses, real-time streaming pipelines, and executive BI dashboards for faster strategic decisions.', tag: 'Real-Time BI', active: true },
+               { id: 's6', icon: 'fa-shield-check', title: 'Managed Support & Security', desc: '24/7 observability, proactive vulnerability audits, incident response, and long-term SLA maintenance for critical systems.', tag: '24/7 SLA Support', active: true }
+            ],
+            portfolio: [
+               { id: 'p1', cat: 'ai', badge: '-74% Resolution Time', client: 'FinTech • AI Support', title: 'FinCore AI Service Desk', desc: 'Built a compliant RAG-powered customer support engine integrated with core banking APIs, resolving 82% of inquiries autonomously.', tags: ['LLM Agents', 'Python'], active: true },
+               { id: 'p2', cat: 'software', badge: '3.2x Faster Ops', client: 'Logistics • SaaS Platform', title: 'LogiFlow Fleet Command', desc: 'Re-engineered a multi-tenant dispatch and live shipment tracking web platform serving 14,000+ daily fleet movements.', tags: ['TypeScript', 'Real-Time'], active: true },
+               { id: 'p3', cat: 'cloud', badge: '41% Cloud Savings', client: 'Healthcare • Cloud Migration', title: 'MedSync Cloud Infrastructure', desc: 'Migrated legacy healthcare workloads to an encrypted Kubernetes cluster with zero downtime and automated disaster recovery.', tags: ['Kubernetes', 'AWS'], active: true },
+               { id: 'p4', cat: 'ai', badge: '18,000 hrs/yr Saved', client: 'Enterprise • Document AI', title: 'Automated Contract & Invoice AI', desc: 'Deployed computer-vision and LLM extraction pipelines that validate vendor invoices against ERP purchase orders with 99.1% accuracy.', tags: ['Document AI', 'ERP Sync'], active: true },
+               { id: 'p5', cat: 'software', badge: '+48% Conversion', client: 'Retail • Digital Commerce', title: 'AeroRetail Omnichannel Portal', desc: 'Designed and launched a headless B2B ordering portal with personalized pricing tiers and sub-second catalog search.', tags: ['Headless UI', 'B2B Portal'], active: true },
+               { id: 'p6', cat: 'cloud', badge: 'Sub-2s Queries', client: 'Fintech • Data Warehouse', title: 'NovaPay Unified Telemetry Hub', desc: 'Consolidated 14 siloed databases into a real-time analytics lakehouse powering executive KPI dashboards and fraud alerts.', tags: ['Data Lakehouse', 'BI'], active: true }
+            ]
+         };
+
+         const DEFAULT_CONSULTANTS = [
+            { id: 't1', name: 'Elena Rostova', role: 'Chief Executive Officer', bio: '12+ years leading enterprise digital transformation and SaaS strategy across global markets.', status: 'Available' },
+            { id: 't2', name: 'Marcus Vance', role: 'Chief Technology Officer', bio: 'Distributed systems architect specializing in multi-agent AI infrastructure and cloud security.', status: 'In Session' },
+            { id: 't3', name: 'Priya Nair', role: 'VP of Engineering', bio: 'Leads our 40+ full-stack and DevOps engineers with a focus on reliability and delivery speed.', status: 'Available' },
+            { id: 't4', name: 'Daniel Kim', role: 'Head of Product Design', bio: 'Human-centered UX strategist crafting enterprise interfaces and cohesive design systems.', status: 'Busy' }
+         ];
+
+         const DEFAULT_CONSULTS = [
+            { id: 'c1', name: 'Rina Wijaya', company: 'Mandiri Digital', email: 'rina@mandiridigital.co.id', service: 'Applied AI & Automation', consultant: 'Marcus Vance', status: 'new', msg: 'Need a private RAG knowledge assistant for 400 internal support staff.', notes: '', date: 'Today, 09:42' },
+            { id: 'c2', name: 'David Tan', company: 'Pacific Freight', email: 'david.tan@pacificfreight.com', service: 'Custom Software Engineering', consultant: 'Priya Nair', status: 'scheduled', msg: 'Looking to modernize our legacy shipment tracking portal in Q3.', notes: 'Discovery call booked for Thursday 14:00.', date: 'Yesterday' },
+            { id: 'c3', name: 'Clara Mueller', company: 'Nordic Health', email: 'clara@nordichealth.eu', service: 'Cloud & DevOps Modernization', consultant: 'Marcus Vance', status: 'progress', msg: 'Kubernetes multi-region migration and HIPAA/GDPR audit readiness.', notes: 'Architecture review in progress.', date: '2 days ago' },
+            { id: 'c4', name: 'Budi Santoso', company: 'Karya Retail', email: 'budi@karyaretail.id', service: 'UI/UX & Product Design', consultant: 'Daniel Kim', status: 'resolved', msg: 'B2B ordering portal redesign and design system handoff.', notes: 'Proposal accepted & sprint 1 started.', date: '4 days ago' }
+         ];
+
+         const DEFAULT_SUBSCRIBERS = [
+            { id: 'sub1', email: 'cto@fincore-bank.com', date: '2026-12-01' },
+            { id: 'sub2', email: 'ops@logiflow.io', date: '2026-12-03' }
+         ];
+
+         /* ================= STATE & HELPERS ================= */
+         let isDark = true;
+         let soundEnabled = true;
+         let uiAudioCtx = null;
+         let activeConsultFilter = 'all';
+         let consultChartInst = null;
+
+         function readStore(key, fallback) {
+            try {
+               const raw = localStorage.getItem(key);
+               return raw ? JSON.parse(raw) : structuredClone(fallback);
+            } catch (_) {
+               return structuredClone(fallback);
+            }
+         }
+
+         function writeStore(key, val) {
+            localStorage.setItem(key, JSON.stringify(val));
+         }
+
+         function ensureSeeds() {
+            if (!localStorage.getItem(KEYS.site)) writeStore(KEYS.site, DEFAULT_SITE);
+            if (!localStorage.getItem(KEYS.consults)) writeStore(KEYS.consults, DEFAULT_CONSULTS);
+            if (!localStorage.getItem(KEYS.consultants)) writeStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            if (!localStorage.getItem(KEYS.subscribers)) writeStore(KEYS.subscribers, DEFAULT_SUBSCRIBERS);
+         }
+
+         function esc(str) {
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+         }
+
+         function showToast(msg) {
+            const t = document.getElementById('admToast');
+            document.getElementById('admToastMsg').textContent = msg;
+            t.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+         }
+
+         /* ================= AUTH SESSION ================= */
+         function checkSession() {
+            const session = readStore(KEYS.session, null);
+            const gate = document.getElementById('authGate');
+            if (!session || !session.email) {
+               gate.classList.add('show');
+               return;
+            }
+            gate.classList.remove('show');
+            const initials = session.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'AD';
+            document.getElementById('admAvatar').textContent = initials;
+            document.getElementById('admUserName').textContent = session.name;
+            document.getElementById('admUserEmail').textContent = session.email;
+            document.getElementById('setAvatar').textContent = initials;
+            document.getElementById('setName').textContent = session.name;
+            document.getElementById('setEmail').textContent = session.email;
+         }
+
+         function gateGoogleLogin() {
+            const btn = document.getElementById('gateGoogleBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Connecting to Google...</span>';
+            setTimeout(() => {
+               writeStore(KEYS.session, {
+                  name: 'Alex Johnson',
+                  email: 'alex.johnson@gmail.com',
+                  provider: 'google',
+                  signedInAt: new Date().toISOString()
+               });
+               btn.disabled = false;
+               checkSession();
+               playClickSound('primary');
+               showToast('Signed in with Google');
+            }, 500);
+         }
+
+         function adminSignOut() {
+            localStorage.removeItem(KEYS.session);
+            window.location.href = 'index.html';
+         }
+
+         /* ================= NAVIGATION & THEME ================= */
+         function navTo(sec, btn) {
+            document.querySelectorAll('.adm-nl[data-sec]').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.adm-section').forEach(el => el.classList.remove('active'));
+            const targetBtn = btn || document.querySelector(`.adm-nl[data-sec="${sec}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
+            document.getElementById('sec-' + sec)?.classList.add('active');
+            toggleMobileSidebar(false);
+            if (sec === 'overview') setTimeout(initConsultChart, 60);
+         }
+
+         function toggleMobileSidebar(open) {
+            document.getElementById('admSidebar').classList.toggle('mob-open', open);
+            document.getElementById('admBackdrop').classList.toggle('show', open);
+         }
+
+         function toggleTheme() {
+            isDark = !isDark;
+            document.getElementById('htmlRoot').classList.toggle('lm', !isDark);
+            document.getElementById('sunI').style.display = isDark ? 'none' : 'inline';
+            document.getElementById('moonI').style.display = isDark ? 'inline' : 'none';
+            const dt = document.getElementById('setDarkToggle');
+            if (dt) dt.checked = isDark;
+            initConsultChart();
+         }
+
+         /* ================= CLICK SOUND (WEB AUDIO API) ================= */
+         function getAudioCtx() {
+            if (!uiAudioCtx) {
+               const AudioCtx = window.AudioContext || window.webkitAudioContext;
+               if (AudioCtx) uiAudioCtx = new AudioCtx();
+            }
+            if (uiAudioCtx && uiAudioCtx.state === 'suspended') {
+               uiAudioCtx.resume().catch(() => {});
+            }
+            return uiAudioCtx;
+         }
+
+         function playClickSound(variant = 'default') {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+               const now = ctx.currentTime;
+               const osc = ctx.createOscillator();
+               const gain = ctx.createGain();
+               if (variant === 'primary') {
+                  osc.type = 'sine';
+                  osc.frequency.setValueAtTime(640, now);
+                  osc.frequency.exponentialRampToValueAtTime(920, now + 0.032);
+                  osc.frequency.exponentialRampToValueAtTime(420, now + 0.065);
+                  gain.gain.setValueAtTime(0.085, now);
+                  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+               } else if (variant === 'nav') {
+                  osc.type = 'sine';
+                  osc.frequency.setValueAtTime(780, now);
+                  osc.frequency.exponentialRampToValueAtTime(340, now + 0.035);
+                  gain.gain.setValueAtTime(0.05, now);
+                  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+               } else {
+                  osc.type = 'triangle';
+                  osc.frequency.setValueAtTime(600, now);
+                  osc.frequency.exponentialRampToValueAtTime(220, now + 0.038);
+                  gain.gain.setValueAtTime(0.06, now);
+                  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+               }
+               osc.connect(gain);
+               gain.connect(ctx.destination);
+               osc.start(now);
+               osc.stop(now + 0.075);
+            } catch (_) {}
+         }
+
+         function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sndOnI').style.display = soundEnabled ? 'inline' : 'none';
+            document.getElementById('sndOffI').style.display = soundEnabled ? 'none' : 'inline';
+            const st = document.getElementById('setSoundToggle');
+            if (st) st.checked = soundEnabled;
+            if (soundEnabled) playClickSound('primary');
+         }
+
+         document.addEventListener('click', (e) => {
+            const target = e.target.closest('button, a.btn, .adm-nl, .filter-pill, .adm-tab-btn, .adm-user-pill');
+            if (!target || target.id === 'admSndBtn') return;
+            if (target.classList.contains('bgrd') || target.classList.contains('filter-pill')) {
+               playClickSound('primary');
+            } else if (target.classList.contains('adm-nl') || target.classList.contains('adm-tab-btn')) {
+               playClickSound('nav');
+            } else {
+               playClickSound('default');
+            }
+         });
+
+         /* ================= OVERVIEW & CHART ================= */
+         function refreshStatsAndOverview() {
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            const consultants = readStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            const site = readStore(KEYS.site, DEFAULT_SITE);
+            const subs = readStore(KEYS.subscribers, DEFAULT_SUBSCRIBERS);
+
+            const pending = consults.filter(c => c.status === 'new' || c.status === 'progress').length;
+            const newCount = consults.filter(c => c.status === 'new').length;
+            const activeServices = (site.services || []).filter(s => s.active !== false).length;
+            const activePortfolio = (site.portfolio || []).filter(p => p.active !== false).length;
+
+            document.getElementById('statTotalConsults').textContent = consults.length;
+            document.getElementById('statPendingTag').textContent = `${pending} pending`;
+            document.getElementById('newConsultBadge').textContent = newCount;
+            document.getElementById('statTotalConsultants').textContent = consultants.length;
+            document.getElementById('statServicesCount').textContent = activeServices + activePortfolio;
+            document.getElementById('statSubscribersCount').textContent = subs.length;
+
+            const recentBox = document.getElementById('recentConsultList');
+            recentBox.innerHTML = consults.slice(0, 4).map(c => `
+               <div class="p-2 d-flex align-items-center justify-content-between gap-2" style="background:var(--bg3);border:1px solid var(--bd);border-radius:12px;cursor:pointer" onclick="openEditConsultModal('${esc(c.id)}')">
+                  <div style="min-width:0">
+                     <div class="fw-semibold text-truncate" style="font-size:.84rem">${esc(c.name)} <span style="color:var(--tx3);font-weight:400">&bull; ${esc(c.company || 'Direct')}</span></div>
+                     <div class="text-truncate" style="font-size:.74rem;color:var(--tx3)">${esc(c.service)}</div>
+                  </div>
+                  ${statusBadge(c.status)}
+               </div>
+            `).join('') || '<div style="font-size:.84rem;color:var(--tx3)">No consultation requests yet.</div>';
+         }
+
+         function initConsultChart() {
+            const ctx = document.getElementById('consultChart');
+            if (!ctx || typeof Chart === 'undefined') return;
+            if (consultChartInst) { consultChartInst.destroy(); consultChartInst = null; }
+            const g = ctx.getContext('2d').createLinearGradient(0, 0, 0, 240);
+            g.addColorStop(0, 'rgba(139,92,246,0.35)');
+            g.addColorStop(1, 'rgba(59,130,246,0.02)');
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            consultChartInst = new Chart(ctx, {
+               type: 'line',
+               data: {
+                  labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                  datasets: [{
+                     label: 'Consultations',
+                     data: [12, 19, 17, 24, 29, 34, 34 + consults.length],
+                     fill: true,
+                     backgroundColor: g,
+                     borderColor: '#8b5cf6',
+                     borderWidth: 2.5,
+                     tension: 0.4,
+                     pointRadius: 3,
+                     pointBackgroundColor: '#8b5cf6'
+                  }]
+               },
+               options: {
+                  responsive: true,
+                  plugins: { legend: { display: false } },
+                  scales: {
+                     x: { grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)' }, ticks: { color: isDark ? '#78789a' : '#727496' } },
+                     y: { grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)' }, ticks: { color: isDark ? '#78789a' : '#727496' } }
+                  }
+               }
+            });
+         }
+
+         /* ================= CONSULTATIONS MANAGEMENT ================= */
+         function statusBadge(st) {
+            const map = {
+               new: ['st-new', 'New'],
+               progress: ['st-progress', 'In Progress'],
+               scheduled: ['st-scheduled', 'Scheduled'],
+               resolved: ['st-resolved', 'Resolved']
+            };
+            const [cls, lbl] = map[st] || ['st-new', 'New'];
+            return `<span class="st-pill ${cls}">${lbl}</span>`;
+         }
+
+         function setConsultFilter(status, btn) {
+            activeConsultFilter = status;
+            document.querySelectorAll('#consultFilters .filter-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderConsultations();
+         }
+
+         function renderConsultations() {
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            const q = (document.getElementById('consultSearch')?.value || '').trim().toLowerCase();
+            const filtered = consults.filter(c => {
+               const matchStatus = activeConsultFilter === 'all' || c.status === activeConsultFilter;
+               const matchQuery = !q || [c.name, c.company, c.email, c.service, c.consultant, c.msg].some(v => (v || '').toLowerCase().includes(q));
+               return matchStatus && matchQuery;
+            });
+
+            const tbody = document.getElementById('consultTableBody');
+            if (!filtered.length) {
+               tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4" style="color:var(--tx3)">No consultations match the current filter.</td></tr>`;
+               return;
+            }
+
+            tbody.innerHTML = filtered.map(c => `
+               <tr>
+                  <td>
+                     <div class="fw-semibold" style="color:var(--tx)">${esc(c.name)}</div>
+                     <div style="font-size:.75rem;color:var(--tx3)">${esc(c.company || 'Individual')} &bull; ${esc(c.email)}</div>
+                  </td>
+                  <td>
+                     <div style="font-weight:500">${esc(c.service)}</div>
+                     <div class="text-truncate" style="max-width:230px;font-size:.75rem;color:var(--tx3)">${esc(c.msg)}</div>
+                  </td>
+                  <td>${esc(c.consultant || 'Unassigned')}</td>
+                  <td>${statusBadge(c.status)}</td>
+                  <td style="font-size:.78rem;color:var(--tx3)">${esc(c.date || 'Just now')}</td>
+                  <td style="text-align:right;white-space:nowrap">
+                     <button class="boc btn px-2 py-1 me-1" style="font-size:.76rem" onclick="openEditConsultModal('${esc(c.id)}')" title="Manage"><i class="fa-solid fa-pen"></i></button>
+                     <button class="boc btn px-2 py-1" style="font-size:.76rem;color:#f87171" onclick="deleteConsult('${esc(c.id)}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+               </tr>
+            `).join('');
+         }
+
+         function populateConsultantSelect(selected) {
+            const consultants = readStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            const sel = document.getElementById('mConsultConsultant');
+            sel.innerHTML = `<option value="Unassigned">Unassigned</option>` +
+               consultants.map(t => `<option value="${esc(t.name)}">${esc(t.name)} (${esc(t.status)})</option>`).join('');
+            sel.value = selected || 'Unassigned';
+         }
+
+         function openAddConsultModal() {
+            document.getElementById('mConsultId').value = '';
+            document.getElementById('mConsultName').value = '';
+            document.getElementById('mConsultCompany').value = '';
+            document.getElementById('mConsultEmail').value = '';
+            document.getElementById('mConsultService').value = 'Custom Software Engineering';
+            document.getElementById('mConsultStatus').value = 'new';
+            document.getElementById('mConsultMsg').value = '';
+            document.getElementById('mConsultNotes').value = '';
+            populateConsultantSelect('Unassigned');
+            new bootstrap.Modal(document.getElementById('consultModal')).show();
+         }
+
+         function openEditConsultModal(id) {
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            const item = consults.find(c => c.id === id);
+            if (!item) return;
+            document.getElementById('mConsultId').value = item.id;
+            document.getElementById('mConsultName').value = item.name;
+            document.getElementById('mConsultCompany').value = item.company || '';
+            document.getElementById('mConsultEmail').value = item.email;
+            document.getElementById('mConsultService').value = item.service;
+            document.getElementById('mConsultStatus').value = item.status;
+            document.getElementById('mConsultMsg').value = item.msg;
+            document.getElementById('mConsultNotes').value = item.notes || '';
+            populateConsultantSelect(item.consultant);
+            new bootstrap.Modal(document.getElementById('consultModal')).show();
+         }
+
+         function saveConsultModal() {
+            const id = document.getElementById('mConsultId').value;
+            const name = document.getElementById('mConsultName').value.trim();
+            const email = document.getElementById('mConsultEmail').value.trim();
+            if (!name || !email) { showToast('Client name and email are required.'); return; }
+
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            const payload = {
+               id: id || 'c' + Date.now(),
+               name,
+               company: document.getElementById('mConsultCompany').value.trim(),
+               email,
+               service: document.getElementById('mConsultService').value,
+               status: document.getElementById('mConsultStatus').value,
+               consultant: document.getElementById('mConsultConsultant').value,
+               msg: document.getElementById('mConsultMsg').value.trim(),
+               notes: document.getElementById('mConsultNotes').value.trim(),
+               date: id ? (consults.find(c => c.id === id)?.date || 'Updated') : 'Just now'
+            };
+
+            if (id) {
+               const idx = consults.findIndex(c => c.id === id);
+               if (idx !== -1) consults[idx] = payload;
+            } else {
+               consults.unshift(payload);
+            }
+
+            writeStore(KEYS.consults, consults);
+            bootstrap.Modal.getInstance(document.getElementById('consultModal'))?.hide();
+            renderConsultations();
+            renderConsultants();
+            refreshStatsAndOverview();
+            showToast('Consultation updated successfully.');
+         }
+
+         function deleteConsult(id) {
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS).filter(c => c.id !== id);
+            writeStore(KEYS.consults, consults);
+            renderConsultations();
+            refreshStatsAndOverview();
+            showToast('Consultation removed.');
+         }
+
+         function exportConsultationsCsv() {
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            const rows = [['Name', 'Company', 'Email', 'Service', 'Consultant', 'Status', 'Date', 'Message']];
+            consults.forEach(c => rows.push([c.name, c.company, c.email, c.service, c.consultant, c.status, c.date, c.msg]));
+            const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nexusai-consultations.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Consultations exported to CSV.');
+         }
+
+         /* ================= CONSULTANTS & TEAM ================= */
+         function renderConsultants() {
+            const consultants = readStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            const consults = readStore(KEYS.consults, DEFAULT_CONSULTS);
+            const grid = document.getElementById('consultantsGrid');
+
+            grid.innerHTML = consultants.map(t => {
+               const assigned = consults.filter(c => c.consultant === t.name && c.status !== 'resolved').length;
+               const initials = t.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+               const badgeCls = t.status === 'Available' ? 'st-resolved' : (t.status === 'In Session' ? 'st-scheduled' : 'st-progress');
+               return `
+               <div class="col-md-6 col-xl-3">
+                  <div class="adm-card h-100 d-flex flex-column justify-content-between">
+                     <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                           <div class="adm-avatar" style="width:46px;height:46px;border-radius:14px;font-size:1rem">${esc(initials)}</div>
+                           <span class="st-pill ${badgeCls}">${esc(t.status)}</span>
+                        </div>
+                        <h5 class="fw-bold mb-1" style="font-size:1.02rem">${esc(t.name)}</h5>
+                        <div style="font-size:.78rem;color:var(--pur);font-weight:600;margin-bottom:8px">${esc(t.role)}</div>
+                        <p style="font-size:.82rem;color:var(--tx2);margin-bottom:14px">${esc(t.bio)}</p>
+                     </div>
+                     <div>
+                        <div class="p-2 mb-3 d-flex justify-content-between" style="background:var(--bg3);border-radius:10px;font-size:.78rem">
+                           <span style="color:var(--tx3)">Active Clients</span>
+                           <strong style="color:var(--tx)">${assigned} assigned</strong>
+                        </div>
+                        <div class="d-flex gap-2">
+                           <button class="boc btn flex-fill py-1" style="font-size:.8rem" onclick="openEditConsultantModal('${esc(t.id)}')"><i class="fa-solid fa-pen me-1"></i>Edit</button>
+                           <button class="boc btn px-3 py-1" style="font-size:.8rem;color:#f87171" onclick="deleteConsultant('${esc(t.id)}')" title="Remove"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                     </div>
+                  </div>
+               </div>`;
+            }).join('');
+         }
+
+         function openAddConsultantModal() {
+            document.getElementById('mTeamId').value = '';
+            document.getElementById('mTeamName').value = '';
+            document.getElementById('mTeamRole').value = '';
+            document.getElementById('mTeamStatus').value = 'Available';
+            document.getElementById('mTeamBio').value = '';
+            new bootstrap.Modal(document.getElementById('consultantModal')).show();
+         }
+
+         function openEditConsultantModal(id) {
+            const consultants = readStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            const t = consultants.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('mTeamId').value = t.id;
+            document.getElementById('mTeamName').value = t.name;
+            document.getElementById('mTeamRole').value = t.role;
+            document.getElementById('mTeamStatus').value = t.status;
+            document.getElementById('mTeamBio').value = t.bio;
+            new bootstrap.Modal(document.getElementById('consultantModal')).show();
+         }
+
+         function saveConsultantModal() {
+            const id = document.getElementById('mTeamId').value;
+            const name = document.getElementById('mTeamName').value.trim();
+            const role = document.getElementById('mTeamRole').value.trim();
+            if (!name || !role) { showToast('Name and role are required.'); return; }
+
+            const list = readStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            const payload = {
+               id: id || 't' + Date.now(),
+               name,
+               role,
+               status: document.getElementById('mTeamStatus').value,
+               bio: document.getElementById('mTeamBio').value.trim()
+            };
+            if (id) {
+               const idx = list.findIndex(x => x.id === id);
+               if (idx !== -1) list[idx] = payload;
+            } else {
+               list.push(payload);
+            }
+            writeStore(KEYS.consultants, list);
+            bootstrap.Modal.getInstance(document.getElementById('consultantModal'))?.hide();
+            renderConsultants();
+            refreshStatsAndOverview();
+            showToast('Consultant profile saved.');
+         }
+
+         function deleteConsultant(id) {
+            const list = readStore(KEYS.consultants, DEFAULT_CONSULTANTS).filter(x => x.id !== id);
+            writeStore(KEYS.consultants, list);
+            renderConsultants();
+            refreshStatsAndOverview();
+            showToast('Consultant removed.');
+         }
+
+         /* ================= WEBSITE CONTENT MANAGER ================= */
+         let editingSiteConfig = null;
+
+         function switchSiteTab(tab, btn) {
+            document.querySelectorAll('.adm-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.adm-subpane').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('site-tab-' + tab)?.classList.add('active');
+         }
+
+         function loadSiteEditor() {
+            editingSiteConfig = readStore(KEYS.site, DEFAULT_SITE);
+            document.getElementById('cfgBrand').value = editingSiteConfig.brand || '';
+            document.getElementById('cfgHeroBadge').value = editingSiteConfig.heroBadge || '';
+            document.getElementById('cfgHeroTitle1').value = editingSiteConfig.heroTitle1 || '';
+            document.getElementById('cfgHeroTitle2').value = editingSiteConfig.heroTitle2 || '';
+            document.getElementById('cfgHeroDesc').value = editingSiteConfig.heroDesc || '';
+            document.getElementById('cfgVision').value = editingSiteConfig.vision || '';
+            document.getElementById('cfgMission').value = editingSiteConfig.mission || '';
+            document.getElementById('cfgAddress').value = editingSiteConfig.address || '';
+            document.getElementById('cfgEmail').value = editingSiteConfig.email || '';
+            document.getElementById('cfgPhone').value = editingSiteConfig.phone || '';
+            document.getElementById('cfgHours').value = editingSiteConfig.hours || '';
+            renderServicesEditor();
+            renderPortfolioEditor();
+         }
+
+         function renderServicesEditor() {
+            const box = document.getElementById('servicesEditorList');
+            box.innerHTML = (editingSiteConfig.services || []).map((s, idx) => `
+               <div class="p-3" style="background:var(--bg3);border:1px solid var(--bd);border-radius:14px">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                     <span class="fw-semibold" style="font-size:.88rem"><i class="fa-solid ${esc(s.icon)} me-2" style="color:var(--pur)"></i>Service #${idx + 1}</span>
+                     <div class="d-flex align-items-center gap-2">
+                        <label class="toggle-switch" title="Show on website">
+                           <input type="checkbox" ${s.active !== false ? 'checked' : ''} onchange="editingSiteConfig.services[${idx}].active = this.checked">
+                           <span class="toggle-thumb"></span>
+                        </label>
+                        <button class="boc btn px-2 py-1" style="font-size:.75rem;color:#f87171" onclick="removeServiceItem(${idx})"><i class="fa-solid fa-trash"></i></button>
+                     </div>
+                  </div>
+                  <div class="row g-2">
+                     <div class="col-md-5"><input class="adm-inp py-2" value="${esc(s.title)}" placeholder="Title" oninput="editingSiteConfig.services[${idx}].title = this.value"></div>
+                     <div class="col-md-4"><input class="adm-inp py-2" value="${esc(s.tag)}" placeholder="Badge tag" oninput="editingSiteConfig.services[${idx}].tag = this.value"></div>
+                     <div class="col-md-3"><input class="adm-inp py-2" value="${esc(s.icon)}" placeholder="fa-code" oninput="editingSiteConfig.services[${idx}].icon = this.value"></div>
+                     <div class="col-12"><textarea class="adm-inp py-2" rows="2" oninput="editingSiteConfig.services[${idx}].desc = this.value">${esc(s.desc)}</textarea></div>
+                  </div>
+               </div>
+            `).join('');
+         }
+
+         function addServiceItem() {
+            editingSiteConfig.services.push({
+               id: 's' + Date.now(),
+               icon: 'fa-sparkles',
+               title: 'New Digital Service',
+               desc: 'Describe the value and deliverables of this service.',
+               tag: 'New',
+               active: true
+            });
+            renderServicesEditor();
+         }
+
+         function removeServiceItem(idx) {
+            editingSiteConfig.services.splice(idx, 1);
+            renderServicesEditor();
+         }
+
+         function renderPortfolioEditor() {
+            const box = document.getElementById('portfolioEditorList');
+            box.innerHTML = (editingSiteConfig.portfolio || []).map((p, idx) => `
+               <div class="p-3" style="background:var(--bg3);border:1px solid var(--bd);border-radius:14px">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                     <span class="fw-semibold" style="font-size:.88rem">Case Study #${idx + 1}</span>
+                     <div class="d-flex align-items-center gap-2">
+                        <label class="toggle-switch" title="Show on website">
+                           <input type="checkbox" ${p.active !== false ? 'checked' : ''} onchange="editingSiteConfig.portfolio[${idx}].active = this.checked">
+                           <span class="toggle-thumb"></span>
+                        </label>
+                        <button class="boc btn px-2 py-1" style="font-size:.75rem;color:#f87171" onclick="removePortfolioItem(${idx})"><i class="fa-solid fa-trash"></i></button>
+                     </div>
+                  </div>
+                  <div class="row g-2">
+                     <div class="col-md-4"><input class="adm-inp py-2" value="${esc(p.title)}" placeholder="Project Title" oninput="editingSiteConfig.portfolio[${idx}].title = this.value"></div>
+                     <div class="col-md-3"><input class="adm-inp py-2" value="${esc(p.client)}" placeholder="Industry / Sector" oninput="editingSiteConfig.portfolio[${idx}].client = this.value"></div>
+                     <div class="col-md-3"><input class="adm-inp py-2" value="${esc(p.badge)}" placeholder="Outcome Metric" oninput="editingSiteConfig.portfolio[${idx}].badge = this.value"></div>
+                     <div class="col-md-2">
+                        <select class="adm-inp py-2" onchange="editingSiteConfig.portfolio[${idx}].cat = this.value">
+                           <option value="ai" ${p.cat === 'ai' ? 'selected' : ''}>AI</option>
+                           <option value="software" ${p.cat === 'software' ? 'selected' : ''}>Software</option>
+                           <option value="cloud" ${p.cat === 'cloud' ? 'selected' : ''}>Cloud</option>
+                        </select>
+                     </div>
+                     <div class="col-12"><textarea class="adm-inp py-2" rows="2" oninput="editingSiteConfig.portfolio[${idx}].desc = this.value">${esc(p.desc)}</textarea></div>
+                  </div>
+               </div>
+            `).join('');
+         }
+
+         function addPortfolioItem() {
+            editingSiteConfig.portfolio.push({
+               id: 'p' + Date.now(),
+               cat: 'software',
+               badge: 'New Launch',
+               client: 'Enterprise • Custom Build',
+               title: 'New Client Case Study',
+               desc: 'Summary of technical delivery and measurable client outcome.',
+               tags: ['Engineering', 'Cloud'],
+               active: true
+            });
+            renderPortfolioEditor();
+         }
+
+         function removePortfolioItem(idx) {
+            editingSiteConfig.portfolio.splice(idx, 1);
+            renderPortfolioEditor();
+         }
+
+         function saveSiteConfig() {
+            editingSiteConfig.brand = document.getElementById('cfgBrand').value.trim() || DEFAULT_SITE.brand;
+            editingSiteConfig.heroBadge = document.getElementById('cfgHeroBadge').value.trim();
+            editingSiteConfig.heroTitle1 = document.getElementById('cfgHeroTitle1').value.trim();
+            editingSiteConfig.heroTitle2 = document.getElementById('cfgHeroTitle2').value.trim();
+            editingSiteConfig.heroDesc = document.getElementById('cfgHeroDesc').value.trim();
+            editingSiteConfig.vision = document.getElementById('cfgVision').value.trim();
+            editingSiteConfig.mission = document.getElementById('cfgMission').value.trim();
+            editingSiteConfig.address = document.getElementById('cfgAddress').value.trim();
+            editingSiteConfig.email = document.getElementById('cfgEmail').value.trim();
+            editingSiteConfig.phone = document.getElementById('cfgPhone').value.trim();
+            editingSiteConfig.hours = document.getElementById('cfgHours').value.trim();
+
+            writeStore(KEYS.site, editingSiteConfig);
+            refreshStatsAndOverview();
+            showToast('Website content saved & published to index.html!');
+         }
+
+         function resetSiteConfig() {
+            writeStore(KEYS.site, DEFAULT_SITE);
+            loadSiteEditor();
+            refreshStatsAndOverview();
+            showToast('Website content restored to default.');
+         }
+
+         /* ================= SUBSCRIBERS ================= */
+         function renderSubscribers() {
+            const subs = readStore(KEYS.subscribers, DEFAULT_SUBSCRIBERS);
+            const tbody = document.getElementById('subscribersBody');
+            if (!subs.length) {
+               tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4" style="color:var(--tx3)">No newsletter subscribers yet.</td></tr>';
+               return;
+            }
+            tbody.innerHTML = subs.map(s => `
+               <tr>
+                  <td class="fw-semibold" style="color:var(--tx)">${esc(s.email)}</td>
+                  <td style="font-size:.8rem;color:var(--tx3)">${esc(s.date)}</td>
+                  <td style="text-align:right">
+                     <button class="boc btn px-2 py-1" style="font-size:.76rem;color:#f87171" onclick="deleteSubscriber('${esc(s.id)}')"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+               </tr>
+            `).join('');
+         }
+
+         function deleteSubscriber(id) {
+            const subs = readStore(KEYS.subscribers, DEFAULT_SUBSCRIBERS).filter(s => s.id !== id);
+            writeStore(KEYS.subscribers, subs);
+            renderSubscribers();
+            refreshStatsAndOverview();
+            showToast('Subscriber deleted.');
+         }
+
+         /* ================= GLOBAL SEARCH & RESET ================= */
+         function handleGlobalSearch(val) {
+            if (!val.trim()) return;
+            navTo('consultations');
+            document.getElementById('consultSearch').value = val;
+            renderConsultations();
+         }
+
+         function resetAllDemoData() {
+            writeStore(KEYS.site, DEFAULT_SITE);
+            writeStore(KEYS.consults, DEFAULT_CONSULTS);
+            writeStore(KEYS.consultants, DEFAULT_CONSULTANTS);
+            writeStore(KEYS.subscribers, DEFAULT_SUBSCRIBERS);
+            loadSiteEditor();
+            renderConsultations();
+            renderConsultants();
+            renderSubscribers();
+            refreshStatsAndOverview();
+            initConsultChart();
+            showToast('All demo data reset.');
+         }
+
+         /* ================= INIT ================= */
+         ensureSeeds();
+         checkSession();
+         loadSiteEditor();
+         renderConsultations();
+         renderConsultants();
+         renderSubscribers();
+         refreshStatsAndOverview();
+         initConsultChart();
+      </script>
+   </body>
+</html>

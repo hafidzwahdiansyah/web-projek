@@ -1,0 +1,22 @@
+<svg viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient>
+    <linearGradient id="gsa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#gs)"/>
+  <ellipse cx="300" cy="150" rx="220" ry="110" fill="#3b82f6" fill-opacity="0.14"/>
+  <!-- Summit Stage Backdrop -->
+  <rect x="85" y="45" width="430" height="175" rx="20" fill="#13162d" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M125 180 L215 128 L290 152 L395 92 L475 112" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="395" cy="92" r="9" fill="#34d399" stroke="#ffffff" stroke-width="3"/>
+  <rect x="125" y="72" width="135" height="14" rx="7" fill="url(#gsa)"/>
+  <rect x="125" y="95" width="90" height="8" rx="4" fill="#64748b"/>
+  <!-- Podium & Speaker -->
+  <circle cx="300" cy="212" r="18" fill="#f5c6a5"/>
+  <path d="M272 260 C272 232 284 224 300 224 C316 224 328 232 328 260 Z" fill="#8b5cf6"/>
+  <rect x="262" y="254" width="76" height="86" rx="10" fill="#1e293b" stroke="#8b5cf6" stroke-width="2"/>
+  <circle cx="300" cy="296" r="14" fill="url(#gsa)"/>
+  <!-- Spotlight beams -->
+  <polygon points="140,0 190,0 280,220 210,220" fill="#ffffff" fill-opacity="0.04"/>
+  <polygon points="460,0 410,0 320,220 390,220" fill="#ffffff" fill-opacity="0.04"/>
+</svg>

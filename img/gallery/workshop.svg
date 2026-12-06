@@ -1,0 +1,27 @@
+<svg viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#171730"/><stop offset="100%" stop-color="#221b46"/></linearGradient>
+    <linearGradient id="gwa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#gw)"/>
+  <circle cx="490" cy="70" r="95" fill="#8b5cf6" fill-opacity="0.16"/>
+  <circle cx="105" cy="300" r="85" fill="#3b82f6" fill-opacity="0.14"/>
+  <!-- Presentation Screen -->
+  <rect x="115" y="48" width="370" height="190" rx="18" fill="#0f1123" stroke="#6366f1" stroke-width="2.5"/>
+  <rect x="138" y="72" width="120" height="12" rx="6" fill="#a78bfa"/>
+  <rect x="138" y="94" width="180" height="8" rx="4" fill="#475569"/>
+  <rect x="138" y="156" width="24" height="58" rx="6" fill="url(#gwa)"/>
+  <rect x="172" y="138" width="24" height="76" rx="6" fill="url(#gwa)"/>
+  <rect x="206" y="120" width="24" height="94" rx="6" fill="#38bdf8"/>
+  <rect x="240" y="144" width="24" height="70" rx="6" fill="url(#gwa)"/>
+  <circle cx="385" cy="144" r="46" stroke="#334155" stroke-width="14" fill="none"/>
+  <circle cx="385" cy="144" r="46" stroke="#34d399" stroke-width="14" stroke-dasharray="210 80" stroke-linecap="round" fill="none"/>
+  <text x="385" y="150" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#ffffff">AI</text>
+  <!-- Attendees silhouettes -->
+  <circle cx="165" cy="276" r="18" fill="#f5c6a5"/>
+  <path d="M135 332 C135 300 148 290 165 290 C182 290 195 300 195 332 Z" fill="#6366f1"/>
+  <circle cx="300" cy="272" r="19" fill="#eab38f"/>
+  <path d="M268 332 C268 298 282 288 300 288 C318 288 332 298 332 332 Z" fill="#3b82f6"/>
+  <circle cx="435" cy="276" r="18" fill="#f5c6a5"/>
+  <path d="M405 332 C405 300 418 290 435 290 C452 290 465 300 465 332 Z" fill="#8b5cf6"/>
+</svg>
